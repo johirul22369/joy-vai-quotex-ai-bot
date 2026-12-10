@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>𓆩♛𓆪 𝐉𝐎𝐘 𝐁𝐎𝐒𝐒 𓆩♛𓆪 — DIRECT LOGIN & CANDLE UI</title>
+    <title>𓆩♛𓆪 𝐉𝐎𝐘 𝐁𝐎𝐒𝐒 𓆩♛𓆪 — HEAD POPUP CANDLE UI</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700;800;900&display=swap');
 
@@ -36,7 +36,6 @@
             z-index: 1;
         }
 
-        /* ডাইরেক্ট লগইন লঞ্চার বার (iframe ব্লক হলে বা সরাসরি খুলতে চাইলে) */
         #direct-launch-bar {
             position: fixed;
             bottom: 14px;
@@ -214,6 +213,30 @@
             border-radius: 14px;
             padding: 9px;
             animation: borderShimmer 3.2s infinite ease-in-out;
+        }
+
+        /* হেড পপআপ ব্যানার (উইন্ডোর একদম টপে) */
+        .head-popup-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 4.5px 8px;
+            margin-bottom: 6px;
+            border-radius: 8px;
+            background: linear-gradient(90deg, rgba(255, 213, 79, 0.16), rgba(0, 229, 255, 0.18));
+            border: 1px solid rgba(255, 213, 79, 0.5);
+            font-size: 6.6px;
+            color: #fde68a;
+        }
+
+        .head-popup-pill {
+            padding: 1.5px 5px;
+            border-radius: 4px;
+            background: rgba(0, 255, 136, 0.18);
+            color: #6ee7b7;
+            font-size: 6px;
+            white-space: nowrap;
         }
 
         .win-header {
@@ -395,6 +418,12 @@
     </div>
 
     <div id="candle-window">
+        <!-- হেড পপআপ ব্যানার -->
+        <div class="head-popup-banner" id="head-popup">
+            <span id="head-popup-msg">POPUP ACTIVE: EUR/USD (OTC)</span>
+            <span class="head-popup-pill hud-font" id="head-popup-tf">1M</span>
+        </div>
+
         <div class="win-header" id="win-drag">
             <div>
                 <div class="win-title hud-font">𓆩♛𓆪 𝐉𝐎𝐘 𝐁𝐎𝐒𝐒 𓆩♛𓆪</div>
@@ -503,7 +532,7 @@
     <script>
         const PASS_CODE = "Zahirul22369";
         const PORTAL_URL = "https://broker-qx.pro/sign-up/?lid=2454797";
-        const STORAGE_KEY = "joy_boss_qx_direct_ui_v1";
+        const STORAGE_KEY = "joy_boss_qx_head_popup_v1";
 
         let isUnlocked = localStorage.getItem(STORAGE_KEY) === "true";
         let candles = [];
@@ -516,6 +545,13 @@
 
         function openDirectPortal() {
             window.open(PORTAL_URL, "_blank", "noopener,noreferrer");
+        }
+
+        function updateHeadPopup(text) {
+            const pair = document.getElementById("market-sel").value;
+            const tfLabel = document.getElementById("tf-sel").selectedOptions[0].textContent;
+            document.getElementById("head-popup-msg").textContent = text || `POPUP ACTIVE: ${pair}`;
+            document.getElementById("head-popup-tf").textContent = tfLabel;
         }
 
         const MARKET_PROFILES = {
@@ -605,6 +641,7 @@
         function toggleWindow(show) {
             document.getElementById("candle-window").style.display = show ? "block" : "none";
             document.getElementById("float-icon").style.display = show ? "none" : "flex";
+            if (show) updateHeadPopup();
         }
 
         function onIconClick() {
@@ -636,6 +673,7 @@
         function resetMarketCandles() {
             const pair = document.getElementById("market-sel").value;
             document.getElementById("pair-badge").textContent = pair;
+            updateHeadPopup(`MARKET SWITCHED: ${pair}`);
             const base = getBasePrice(pair);
             const step = getStepSize(pair);
 
@@ -657,6 +695,7 @@
         function changeTimeframe() {
             timeframeSec = parseInt(document.getElementById("tf-sel").value, 10) || 60;
             candleStartMs = Date.now();
+            updateHeadPopup(`TIMEFRAME UPDATED`);
         }
 
         function tickSimulation() {
@@ -687,6 +726,7 @@
                 if (candles.length > 15) candles.shift();
                 candleStartMs = now;
                 live = candles[candles.length - 1];
+                updateHeadPopup(`NEW CANDLE: ${pair}`);
             } else {
                 const jitter = (Math.random() - 0.49) * step * 0.55;
                 live.close += jitter;
